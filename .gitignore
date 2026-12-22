@@ -1,0 +1,4 @@
+/target/
+/dist/
+/src/ssmcp/bin/
+__pycache__/
