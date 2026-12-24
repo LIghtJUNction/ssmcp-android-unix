@@ -28,6 +28,23 @@ artifacts. GitHub CLI does not officially support Android; see
 If an Android-native gh candidate cannot satisfy the acceptance conditions,
 release neither a Linux substitute nor a claim of gh support.
 
+## Initial Android trial
+
+Official Termux aarch64 packages were downloaded against the signed
+repository index and individually verified. In the ordinary non-root phone
+trial, gh version output and rsync local synchronization / repeat checks
+passed. Git version, initialization, add and commit passed, but local clone
+failed at the inaccessible Termux helper/shell path and emitted fixed-prefix
+configuration warnings. Git was not installed. These are local tests only;
+network authentication and an official packaged release remain unverified.
+
+The Git v2.98.0 [upstream build contract](https://github.com/git/git/blob/v2.98.0/Makefile)
+provides a runtime-relative installation layout and selectable POSIX shell.
+A future Android-native build can use those standard mechanisms with its
+own authorized directories and system shell, rather than altering access to
+another app's private prefix. The actual complete relocated build has not
+been produced or validated.
+
 ## Acceptance conditions
 
 - Android Bionic ARM64/API 26-compatible build from pinned source and
