@@ -1,10 +1,10 @@
 [prop]
 id = "ssmcp-unix"
 name = "SSMCP Unix Runtime"
-version = "v1.0.0"
-versionCode = 10000
+version = "v1.1.0"
+versionCode = 10100
 author = "LIghtJUNction"
-description = "Bash, BusyBox, jq and ripgrep for SSMCP on ARM64 Android"
+description = "Bash, BusyBox, jq, ripgrep, curl and aria2 for SSMCP on ARM64 Android"
 updateJson = "https://github.com/LIghtJUNction/ssmcp-android-unix/releases/latest/download/ssmcp-unix-update.json"
 
 [kam]

@@ -12,10 +12,12 @@ import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-TOOLS = ("bash", "busybox", "jq", "rg")
+TOOLS = ("bash", "busybox", "jq", "rg", "curl", "aria2c")
 LICENSES = (
     "bash-COPYING", "busybox-LICENSE", "jq-COPYING", "musl-COPYRIGHT",
     "oniguruma-COPYING", "rg-LICENSE", "unix-sources.lock",
+    "cacert.pem", "curl-COPYING", "aria2-COPYING", "openssl-LICENSE",
+    "android-ndk-NOTICE", "downloads-sources.lock",
 )
 
 def verify_payload(path: Path):
@@ -28,7 +30,7 @@ def verify_payload(path: Path):
         headers = subprocess.check_output(["readelf", "-Whl", str(file)], text=True, env=dict(os.environ, LC_ALL="C"))
         assert re.search(r"Machine:\s+AArch64", headers), name
         assert re.search(r"Type:\s+DYN", headers), name
-        if name == "rg":
+        if name in ("rg", "curl", "aria2c"):
             assert "/system/bin/linker64" in headers, name
         else:
             assert "INTERP" not in headers, name
@@ -74,6 +76,21 @@ def verify_release(path):
             assert source.extractfile("sources/" + name).read() == (ROOT / "unix" / name).read_bytes()
         for sha, name in locks:
             assert hashlib.sha256(source.extractfile("sources/" + name).read()).hexdigest() == sha
+    with tarfile.open(path / "ssmcp-unix-downloads-sources.tar.gz", "r:gz") as source:
+        locks = [(sha, url.rsplit("/", 1)[1])
+                 for sha, url in (line.split() for line in (ROOT / "unix/downloads.lock").read_text().splitlines())]
+        expected = {"downloads.sh", "downloads.lock"} | {name for _, name in locks}
+        entries = source.getmembers()
+        actual = [m.name.removeprefix("sources/") for m in entries if m.isfile()]
+        assert len(actual) == len(set(actual)) and set(actual) == expected
+        assert all(m.isdir() or (m.isfile() and m.name.startswith("sources/")) for m in entries)
+        for name in ("downloads.sh", "downloads.lock"):
+            assert source.extractfile("sources/" + name).read() == (ROOT / "unix" / name).read_bytes()
+        for sha, name in locks:
+            assert hashlib.sha256(source.extractfile("sources/" + name).read()).hexdigest() == sha
+        ca = source.extractfile("sources/cacert-2026-12-03.pem").read()
+        assert ca == (ROOT / "src/ssmcp/bin/cacert.pem").read_bytes()
+        assert (ROOT / "src/ssmcp/bin/downloads-sources.lock").read_bytes() == (ROOT / "unix/downloads.lock").read_bytes()
     crate = path / "ripgrep-16.0.0.crate"
     assert digest(crate) == "bc0622e53bb9c097500ebbd2db7f00e4ec332cd1a2432cad3f127ee21655f41b"
     base = f"https://github.com/LIghtJUNction/ssmcp-android-unix/releases/download/v{version}"
@@ -84,7 +101,7 @@ def verify_release(path):
     }
     (path / "ssmcp-unix-update.json").write_text(json.dumps(update, indent=2) + "\n")
     names = ("ssmcp-unix-arm64.zip", "ssmcp-unix-sources.tar.gz", "ripgrep-16.0.0.crate",
-             "ssmcp-unix-update.json", "ssmcp-unix-changelog.md")
+             "ssmcp-unix-update.json", "ssmcp-unix-changelog.md", "ssmcp-unix-downloads-sources.tar.gz")
     (path / "SHA256SUMS").write_text("".join(f"{digest(path / n)}  {n}\n" for n in names))
     print("PASS independent runtime ZIP allowlist, ELF architecture, hashes and update JSON")
 
