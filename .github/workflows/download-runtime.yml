@@ -1,0 +1,28 @@
+name: Android download runtime
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  android-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - name: Install build tools and exact Android NDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config autoconf automake libtool perl aria2 openssl binutils
+          sdkmanager --install 'ndk;30.0.16248370'
+      - name: Build only ARM64 Android download tools from locked sources
+        env:
+          CARGO_BUILD_JOBS: 4
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
+          bash -n unix/downloads.sh build-release.sh src/ssmcp/customize.sh
+          bash unix/downloads.sh
+          python3 verify-release.py --download-payload src/ssmcp/bin --download-sources target/magisk-unix/ssmcp-unix-downloads-sources.tar.gz
+      - name: Local HTTPS reference fixture (host, not Android runtime acceptance)
+        run: python3 tests/downloads-https.py
