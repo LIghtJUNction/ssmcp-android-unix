@@ -34,6 +34,14 @@ def verify_payload(path: Path):
             assert "/system/bin/linker64" in headers, name
         else:
             assert "INTERP" not in headers, name
+        if name in ("curl", "aria2c"):
+            tags = subprocess.check_output(["readelf", "-Wd", str(file)], text=True, env=dict(os.environ, LC_ALL="C"))
+            deps = set(re.findall(r"NEEDED.*?\[([^]]+)\]", tags))
+            assert deps and deps <= {"libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so"}, (name, deps)
+            assert b"/data/local/ssmcp/bin/cacert.pem\0" in file.read_bytes(), name
+    ca = path / "cacert.pem"
+    assert digest(ca) == "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12"
+
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()

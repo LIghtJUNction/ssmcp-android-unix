@@ -50,7 +50,7 @@ export ANDROID_NDK_ROOT="$ndk"
 )
 export CC="$tools/aarch64-linux-android26-clang" CXX="$tools/aarch64-linux-android26-clang++"
 export AR="$tools/llvm-ar" RANLIB="$tools/llvm-ranlib" STRIP="$tools/llvm-strip"
-export CFLAGS="-O2 -ffile-prefix-map=$tmp=." CXXFLAGS="-O2 -ffile-prefix-map=$tmp=." 
+export CFLAGS="-O2 -ffile-prefix-map=$tmp=." CXXFLAGS="-O2 -ffile-prefix-map=$tmp=."
 export CPPFLAGS="-I$tmp/ssl/include" LDFLAGS="-L$tmp/ssl/lib"
 # Host pkg-config libraries must never enter the Android artifacts.
 export PKG_CONFIG_LIBDIR="$tmp/ssl/lib/pkgconfig"
